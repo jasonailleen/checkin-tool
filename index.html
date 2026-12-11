@@ -1,0 +1,1833 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="theme-color" content="#0f5f8f">
+  <title><?= activityName ?></title>
+
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --surface-soft: #f8fafb;
+      --text: #17232d;
+      --muted: #66737f;
+      --line: #dce2e7;
+      --primary: #0f5f8f;
+      --primary-dark: #0a476b;
+      --primary-soft: #e7f2f8;
+      --success: #17683a;
+      --success-soft: #e6f5ec;
+      --warning: #7b5900;
+      --warning-soft: #fff4d6;
+      --danger: #9c2f35;
+      --danger-soft: #fdecee;
+      --shadow: 0 10px 30px rgba(23, 35, 45, 0.08);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+    }
+
+    body { padding: 18px 14px 32px; }
+
+    button, input { font: inherit; touch-action: manipulation; }
+
+    button { -webkit-tap-highlight-color: transparent; }
+
+    .app {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .app-header {
+      padding: 8px 4px 16px;
+      text-align: center;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: clamp(1.3rem, 5vw, 1.65rem);
+      line-height: 1.35;
+      letter-spacing: 0.01em;
+    }
+
+    .app-subtitle {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .panel {
+      margin-bottom: 14px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .panel-title {
+      margin: 0 0 14px;
+      font-size: 1.08rem;
+    }
+
+    .hidden { display: none !important; }
+
+    .offline {
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .field { margin-bottom: 14px; }
+
+    .field label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .field input {
+      width: 100%;
+      min-height: 50px;
+      padding: 11px 13px;
+      border: 1px solid #adb8c1;
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    .field input:focus {
+      border-color: var(--primary);
+      outline: 3px solid rgba(15, 95, 143, 0.14);
+    }
+
+    .button {
+      width: 100%;
+      min-height: 50px;
+      padding: 11px 15px;
+      border: 0;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 800;
+      transition: opacity 0.18s ease, transform 0.08s ease;
+    }
+
+    .button:active { transform: scale(0.99); }
+    .button:disabled { cursor: not-allowed; opacity: 0.5; }
+
+    .button-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .button-primary:hover:not(:disabled) { background: var(--primary-dark); }
+
+    .button-secondary {
+      border: 1px solid #b9c3cb;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .button-quiet {
+      min-height: 42px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .helper {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stat {
+      padding: 12px 5px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      text-align: center;
+    }
+
+    .stat-number {
+      display: block;
+      font-size: 1.45rem;
+      font-weight: 850;
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 16px;
+      padding: 5px;
+      border-radius: 12px;
+      background: #edf1f4;
+    }
+
+    .mode-button {
+      min-height: 46px;
+      padding: 7px 5px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: #47545f;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .mode-button.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 3px 10px rgba(23, 35, 45, 0.08);
+    }
+
+    .mode-button:disabled { cursor: not-allowed; opacity: 0.45; }
+
+    .status {
+      display: none;
+      margin-bottom: 14px;
+      padding: 15px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .status.visible { display: block; }
+    .status.success { border-color: #92c9a8; background: var(--success-soft); color: var(--success); }
+    .status.warning { border-color: #ddc36d; background: var(--warning-soft); color: var(--warning); }
+    .status.error { border-color: #e3a7ab; background: var(--danger-soft); color: var(--danger); }
+
+    .status-title {
+      margin-bottom: 7px;
+      font-size: 1.18rem;
+      font-weight: 850;
+    }
+
+    .status-line {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      line-height: 1.65;
+      overflow-wrap: anywhere;
+    }
+
+    .status-label { font-weight: 800; }
+
+    .loading {
+      display: none;
+      margin: 12px 0 0;
+      color: var(--primary);
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    .loading.visible { display: block; }
+
+    .photo-action {
+      display: block;
+      width: 100%;
+      min-height: 116px;
+      padding: 22px 16px;
+      border: 2px dashed #9eb8c8;
+      border-radius: 14px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .photo-action strong {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 1.08rem;
+    }
+
+    .photo-action span {
+      display: block;
+      color: #4d7084;
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }
+
+    .photo-action.disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    #qrImageInput {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .live-note {
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--warning-soft);
+      color: var(--warning);
+      font-size: 0.84rem;
+      line-height: 1.5;
+    }
+
+    #reader {
+      width: 100%;
+      min-height: 278px;
+      overflow: hidden;
+      border-radius: 14px;
+      background: #111;
+    }
+
+    .reader-placeholder {
+      display: flex;
+      min-height: 278px;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+      color: #fff;
+      text-align: center;
+      line-height: 1.55;
+    }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-top: 11px;
+    }
+
+    .diagnostics {
+      margin-top: 10px;
+      border-top: 1px solid var(--line);
+      padding-top: 9px;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .diagnostics summary {
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .diagnostics pre {
+      margin: 8px 0 0;
+      padding: 9px;
+      overflow-x: auto;
+      border-radius: 8px;
+      background: var(--surface-soft);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    #imageReader {
+      position: fixed;
+      left: -10000px;
+      top: -10000px;
+      width: 320px;
+      height: 320px;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 2px 4px;
+      color: var(--muted);
+      font-size: 0.76rem;
+    }
+
+    .logout-link {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    @media (max-width: 390px) {
+      body { padding-inline: 10px; }
+      .panel { padding: 15px; }
+      .mode-button { font-size: 0.82rem; }
+      .button-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <header class="app-header">
+      <h1 class="app-title"><?= activityName ?></h1>
+      <p class="app-subtitle">工作人員報到系統</p>
+    </header>
+
+    <div id="offlineWarning" class="offline hidden" role="alert">
+      網路已中斷，暫時無法完成報到。
+    </div>
+
+    <section id="loginPanel" class="panel">
+      <h2 class="panel-title">工作人員登入</h2>
+      <div class="field">
+        <label for="pinInput">工作人員 PIN</label>
+        <input
+          id="pinInput"
+          type="password"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          maxlength="12"
+          autocomplete="current-password"
+          placeholder="請輸入 4～12 位數字">
+      </div>
+      <button id="loginButton" class="button button-primary" type="button">
+        進入報到系統
+      </button>
+      <p class="helper">PIN 僅在登入時驗證；本頁重新整理後會嘗試恢復工作階段。</p>
+    </section>
+
+    <section id="systemPanel" class="hidden">
+      <div class="stats" aria-label="報到統計">
+        <div class="stat">
+          <span id="totalCount" class="stat-number">0</span>
+          <span class="stat-label">總人數</span>
+        </div>
+        <div class="stat">
+          <span id="checkedInCount" class="stat-number">0</span>
+          <span class="stat-label">已報到</span>
+        </div>
+        <div class="stat">
+          <span id="pendingCount" class="stat-number">0</span>
+          <span class="stat-label">未報到</span>
+        </div>
+      </div>
+
+      <section class="panel">
+        <div id="statusCard" class="status" role="status" aria-live="assertive">
+          <div id="statusTitle" class="status-title"></div>
+          <div id="nameRow" class="status-line hidden">
+            <span class="status-label">姓名：</span><span id="statusName"></span>
+          </div>
+          <div id="idRow" class="status-line hidden">
+            <span class="status-label">編號：</span><span id="statusId"></span>
+          </div>
+          <div id="timeRow" class="status-line hidden">
+            <span class="status-label">時間：</span><span id="statusTime"></span>
+          </div>
+          <div id="messageRow" class="status-line hidden">
+            <span id="statusMessage"></span>
+          </div>
+        </div>
+
+        <div class="mode-switch" role="tablist" aria-label="報到方式">
+          <button id="photoModeButton" class="mode-button active" type="button" role="tab">
+            拍照掃描
+          </button>
+          <button id="liveModeButton" class="mode-button" type="button" role="tab">
+            即時掃描
+          </button>
+          <button id="manualModeButton" class="mode-button" type="button" role="tab">
+            手動輸入
+          </button>
+        </div>
+
+        <div id="photoView">
+          <input id="qrImageInput" type="file" accept="image/*">
+          <label id="photoAction" class="photo-action" for="qrImageInput">
+            <strong>拍照或選取 QR Code 圖片</strong>
+            <span>建議直接使用螢幕截圖；拍照時請保留完整白邊並避免反光。</span>
+          </label>
+        </div>
+
+        <div id="liveView" class="hidden">
+          <div id="liveNotice" class="live-note">
+            即時相機在部分 Google Apps Script 環境可能被瀏覽器政策阻擋；失敗時請改用「拍照掃描」。
+          </div>
+          <div id="reader">
+            <div class="reader-placeholder">按下「啟動即時掃描」</div>
+          </div>
+          <div class="button-row">
+            <button id="startScannerButton" class="button button-primary" type="button">
+              啟動即時掃描
+            </button>
+            <button id="stopScannerButton" class="button button-secondary" type="button" disabled>
+              停止相機
+            </button>
+          </div>
+          <details id="cameraDiagnostics" class="diagnostics hidden">
+            <summary>查看技術資訊</summary>
+            <pre id="cameraDiagnosticText"></pre>
+          </details>
+        </div>
+
+        <div id="manualView" class="hidden">
+          <div class="field">
+            <label for="participantIdInput">參與者編號</label>
+            <input
+              id="participantIdInput"
+              type="text"
+              maxlength="50"
+              autocomplete="off"
+              autocapitalize="characters"
+              placeholder="例如 A001">
+          </div>
+          <button id="manualCheckInButton" class="button button-primary" type="button">
+            完成報到
+          </button>
+        </div>
+
+        <div id="loading" class="loading" aria-live="polite">
+          處理中，請稍候……
+        </div>
+      </section>
+
+      <div class="footer-row">
+        <span>System v<?= appVersion ?></span>
+        <button id="logoutButton" class="logout-link" type="button">登出</button>
+      </div>
+    </section>
+
+    <div id="imageReader" aria-hidden="true"></div>
+  </main>
+
+  <script>
+    'use strict';
+
+    var APP_SESSION_KEY = 'qr_checkin_session_v4';
+    var CLIENT_ID_KEY = 'qr_checkin_client_id_v4';
+    var SCANNER_URLS = [
+      'https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js',
+      'https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js'
+    ];
+
+    var elements = {};
+    var clientId = '';
+    var operatorSessionToken = '';
+    var currentMode = 'photo';
+    var scannerLibraryPromise = null;
+
+    var cameraScanner = null;
+    var imageScanner = null;
+    var scannerState = 'idle';
+    var scannerGeneration = 0;
+    var isProcessing = false;
+    var resumeTimer = null;
+    var lastDecodedText = '';
+    var lastDecodedAt = 0;
+    var audioContext = null;
+
+    document.addEventListener('DOMContentLoaded', initializePage);
+
+    function initializePage() {
+      cacheElements();
+      bindEvents();
+
+      clientId = getOrCreateClientId();
+      updateNetworkState();
+      updateLiveCapability();
+      switchMode('photo', false);
+
+      window.addEventListener('online', updateNetworkState);
+      window.addEventListener('offline', updateNetworkState);
+      window.addEventListener('pagehide', function () { stopScanner(); });
+
+      loadScannerLibrary().catch(function () {
+        updateScannerLibraryState(false);
+      });
+
+      restoreSession();
+    }
+
+    function cacheElements() {
+      var ids = [
+        'offlineWarning', 'loginPanel', 'systemPanel', 'pinInput', 'loginButton',
+        'totalCount', 'checkedInCount', 'pendingCount', 'statusCard', 'statusTitle',
+        'statusName', 'statusId', 'statusTime', 'statusMessage', 'nameRow', 'idRow',
+        'timeRow', 'messageRow', 'photoModeButton', 'liveModeButton', 'manualModeButton',
+        'photoView', 'liveView', 'manualView', 'qrImageInput', 'photoAction', 'liveNotice',
+        'reader', 'startScannerButton', 'stopScannerButton', 'cameraDiagnostics',
+        'cameraDiagnosticText', 'participantIdInput', 'manualCheckInButton', 'loading',
+        'logoutButton'
+      ];
+
+      ids.forEach(function (id) {
+        elements[id] = document.getElementById(id);
+      });
+    }
+
+    function bindEvents() {
+      elements.loginButton.addEventListener('click', verifyPin);
+      elements.pinInput.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') verifyPin();
+      });
+
+      elements.photoModeButton.addEventListener('click', function () { switchMode('photo', true); });
+      elements.liveModeButton.addEventListener('click', function () { switchMode('live', true); });
+      elements.manualModeButton.addEventListener('click', function () { switchMode('manual', true); });
+
+      elements.qrImageInput.addEventListener('change', scanQrImage);
+      elements.startScannerButton.addEventListener('click', startScanner);
+      elements.stopScannerButton.addEventListener('click', stopScanner);
+      elements.manualCheckInButton.addEventListener('click', manualCheckIn);
+      elements.participantIdInput.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') manualCheckIn();
+      });
+      elements.logoutButton.addEventListener('click', logout);
+    }
+
+    function loadScannerLibrary() {
+      if (typeof Html5Qrcode !== 'undefined') {
+        updateScannerLibraryState(true);
+        return Promise.resolve();
+      }
+
+      if (scannerLibraryPromise) return scannerLibraryPromise;
+
+      scannerLibraryPromise = new Promise(function (resolve, reject) {
+        function tryUrl(index) {
+          if (index >= SCANNER_URLS.length) {
+            reject(new Error('QR 掃描元件載入失敗。'));
+            return;
+          }
+
+          var script = document.createElement('script');
+          script.src = SCANNER_URLS[index];
+          script.async = true;
+
+          script.onload = function () {
+            if (typeof Html5Qrcode !== 'undefined') {
+              updateScannerLibraryState(true);
+              resolve();
+            } else {
+              tryUrl(index + 1);
+            }
+          };
+
+          script.onerror = function () {
+            tryUrl(index + 1);
+          };
+
+          document.head.appendChild(script);
+        }
+
+        tryUrl(0);
+      });
+
+      scannerLibraryPromise.catch(function () {
+        updateScannerLibraryState(false);
+      });
+
+      return scannerLibraryPromise;
+    }
+
+    function updateScannerLibraryState(isReady) {
+      elements.photoAction.classList.toggle('disabled', !isReady);
+      elements.qrImageInput.disabled = !isReady;
+      elements.startScannerButton.disabled = !isReady || scannerState !== 'idle' || isProcessing;
+
+      if (!isReady && currentMode === 'photo') {
+        showStatus({
+          status: 'error',
+          message: 'QR Code 辨識元件載入失敗；手動輸入仍可使用。'
+        });
+      }
+    }
+
+    function getOrCreateClientId() {
+      try {
+        var stored = window.localStorage.getItem(CLIENT_ID_KEY);
+        if (stored && /^[A-Za-z0-9_-]{16,100}$/.test(stored)) return stored;
+
+        var generated = generateClientId();
+        window.localStorage.setItem(CLIENT_ID_KEY, generated);
+        return generated;
+      } catch (error) {
+        return generateClientId();
+      }
+    }
+
+    function generateClientId() {
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+        return window.crypto.randomUUID().replace(/-/g, '_');
+      }
+
+      return (
+        'client_' +
+        Date.now().toString(36) +
+        '_' +
+        Math.random().toString(36).slice(2) +
+        Math.random().toString(36).slice(2)
+      ).slice(0, 90);
+    }
+
+    function saveSession(token) {
+      operatorSessionToken = token;
+      try {
+        window.sessionStorage.setItem(APP_SESSION_KEY, token);
+      } catch (error) {
+        console.warn('sessionStorage warning:', error);
+      }
+    }
+
+    function clearSavedSession() {
+      operatorSessionToken = '';
+      try {
+        window.sessionStorage.removeItem(APP_SESSION_KEY);
+      } catch (error) {
+        console.warn('sessionStorage warning:', error);
+      }
+    }
+
+    function restoreSession() {
+      var saved = '';
+      try {
+        saved = window.sessionStorage.getItem(APP_SESSION_KEY) || '';
+      } catch (error) {
+        saved = '';
+      }
+
+      if (!saved) {
+        showLoginPanel();
+        return;
+      }
+
+      operatorSessionToken = saved;
+      setLoginBusy(true);
+
+      google.script.run
+        .withSuccessHandler(function (response) {
+          setLoginBusy(false);
+
+          if (!response || !response.success) {
+            clearSavedSession();
+            showLoginPanel();
+            return;
+          }
+
+          showSystemPanel();
+          updateStatistics(response.statistics);
+        })
+        .withFailureHandler(function () {
+          setLoginBusy(false);
+          clearSavedSession();
+          showLoginPanel();
+        })
+        .resumeOperatorSession(operatorSessionToken, clientId);
+    }
+
+    function verifyPin() {
+      var pin = elements.pinInput.value.trim();
+      if (!pin) {
+        showLoginError('請輸入工作人員 PIN。');
+        return;
+      }
+
+      setLoginBusy(true);
+
+      google.script.run
+        .withSuccessHandler(function (response) {
+          setLoginBusy(false);
+
+          if (!response || !response.success || !response.sessionToken) {
+            showLoginError(response && response.message ? response.message : 'PIN 驗證失敗。');
+            return;
+          }
+
+          saveSession(response.sessionToken);
+          elements.pinInput.value = '';
+          showSystemPanel();
+          refreshStatistics();
+        })
+        .withFailureHandler(function (error) {
+          setLoginBusy(false);
+          showLoginError('登入失敗：' + getErrorMessage(error));
+        })
+        .verifyOperatorPin(pin, clientId);
+    }
+
+    function showLoginPanel() {
+      elements.systemPanel.classList.add('hidden');
+      elements.loginPanel.classList.remove('hidden');
+      window.setTimeout(function () { elements.pinInput.focus(); }, 0);
+    }
+
+    function showSystemPanel() {
+      elements.loginPanel.classList.add('hidden');
+      elements.systemPanel.classList.remove('hidden');
+      clearStatus();
+    }
+
+    function showLoginError(message) {
+      window.alert(message);
+      elements.pinInput.focus();
+      elements.pinInput.select();
+    }
+
+    function setLoginBusy(isBusy) {
+      elements.loginButton.disabled = isBusy;
+      elements.pinInput.disabled = isBusy;
+      elements.loginButton.textContent = isBusy ? '驗證中……' : '進入報到系統';
+    }
+
+    async function switchMode(mode, clearResult) {
+      if (mode !== 'photo' && mode !== 'live' && mode !== 'manual') return;
+
+      if (mode !== 'live') await stopScanner();
+      currentMode = mode;
+
+      elements.photoView.classList.toggle('hidden', mode !== 'photo');
+      elements.liveView.classList.toggle('hidden', mode !== 'live');
+      elements.manualView.classList.toggle('hidden', mode !== 'manual');
+
+      elements.photoModeButton.classList.toggle('active', mode === 'photo');
+      elements.liveModeButton.classList.toggle('active', mode === 'live');
+      elements.manualModeButton.classList.toggle('active', mode === 'manual');
+
+      if (clearResult) clearStatus();
+      if (mode === 'manual') elements.participantIdInput.focus();
+      if (mode === 'live') updateLiveCapability();
+    }
+
+    function getCameraPolicyState() {
+      try {
+        var policy = document.permissionsPolicy || document.featurePolicy;
+        if (policy && typeof policy.allowsFeature === 'function') {
+          return policy.allowsFeature('camera');
+        }
+      } catch (error) {
+        console.warn('Permissions policy check warning:', error);
+      }
+      return null;
+    }
+
+    function updateLiveCapability() {
+      var policyState = getCameraPolicyState();
+      var hasMediaApi = !!(
+        navigator.mediaDevices &&
+        typeof navigator.mediaDevices.getUserMedia === 'function'
+      );
+
+      if (policyState === false) {
+        elements.liveNotice.textContent =
+          '此 Google Apps Script 頁面已被瀏覽器的相機政策阻擋；請使用「拍照掃描」。';
+        elements.startScannerButton.disabled = true;
+        setCameraDiagnostics(
+          'Permissions Policy: camera=false\n' +
+          'Secure context: ' + String(window.isSecureContext) + '\n' +
+          'getUserMedia: ' + String(hasMediaApi)
+        );
+        return;
+      }
+
+      if (!window.isSecureContext || !hasMediaApi) {
+        elements.liveNotice.textContent =
+          '此瀏覽器環境不支援即時相機；請使用「拍照掃描」。';
+        elements.startScannerButton.disabled = true;
+        setCameraDiagnostics(
+          'Secure context: ' + String(window.isSecureContext) + '\n' +
+          'getUserMedia: ' + String(hasMediaApi) + '\n' +
+          'Permissions Policy: ' + String(policyState)
+        );
+        return;
+      }
+
+      elements.liveNotice.textContent =
+        '即時掃描僅在瀏覽器允許 Apps Script 取得相機時可用；若啟動失敗，請改用「拍照掃描」。';
+      updateScannerButtons();
+    }
+
+    async function startScanner() {
+      if (scannerState !== 'idle' || isProcessing) return;
+
+      clearStatus();
+      setCameraDiagnostics('');
+
+      if (!navigator.onLine) {
+        showStatus({ status: 'error', message: '目前沒有網路，無法啟動即時掃描。' });
+        return;
+      }
+
+      var policyState = getCameraPolicyState();
+      if (policyState === false) {
+        showStatus({
+          status: 'error',
+          message: '瀏覽器政策禁止此 Apps Script 頁面使用即時相機，請改用「拍照掃描」。'
+        });
+        updateLiveCapability();
+        return;
+      }
+
+      if (!window.isSecureContext ||
+          !navigator.mediaDevices ||
+          typeof navigator.mediaDevices.getUserMedia !== 'function') {
+        showStatus({
+          status: 'error',
+          message: '目前環境不支援即時相機，請改用「拍照掃描」。'
+        });
+        updateLiveCapability();
+        return;
+      }
+
+      try {
+        await loadScannerLibrary();
+      } catch (error) {
+        showStatus({ status: 'error', message: 'QR Code 掃描元件載入失敗。' });
+        return;
+      }
+
+      var generation = ++scannerGeneration;
+      scannerState = 'starting';
+      updateScannerButtons();
+      resetReaderPlaceholder(true);
+
+      try {
+        cameraScanner = new Html5Qrcode('reader');
+
+        var cameras = await withTimeout(
+          Html5Qrcode.getCameras(),
+          12000,
+          '取得相機清單逾時。'
+        );
+
+        if (!cameras || !cameras.length) {
+          throw createNamedError('NotFoundError', '找不到可使用的相機。');
+        }
+
+        var selectedCamera = choosePreferredCamera(cameras);
+        var config = {
+          fps: 10,
+          qrbox: function (width, height) {
+            var size = Math.floor(Math.min(width, height) * 0.72);
+            var finalSize = Math.max(190, Math.min(size, 300));
+            return { width: finalSize, height: finalSize };
+          },
+          disableFlip: false
+        };
+
+        await withTimeout(
+          cameraScanner.start(
+            selectedCamera.id,
+            config,
+            handleLiveScanSuccess,
+            function () {}
+          ),
+          15000,
+          '相機啟動逾時。'
+        );
+
+        if (generation !== scannerGeneration) {
+          await safeStopCameraScanner();
+          scannerState = 'idle';
+          updateScannerButtons();
+          resetReaderPlaceholder(true);
+          return;
+        }
+
+        scannerState = 'running';
+        updateScannerButtons();
+      } catch (firstError) {
+        var canRetryWithConstraint = !isPermissionError(firstError);
+
+        if (canRetryWithConstraint && generation === scannerGeneration) {
+          try {
+            await safeStopCameraScanner();
+            cameraScanner = new Html5Qrcode('reader');
+
+            var fallbackConfig = {
+              fps: 8,
+              qrbox: { width: 230, height: 230 },
+              disableFlip: false
+            };
+
+            await withTimeout(
+              cameraScanner.start(
+                { facingMode: { ideal: 'environment' } },
+                fallbackConfig,
+                handleLiveScanSuccess,
+                function () {}
+              ),
+              15000,
+              '相機備援啟動逾時。'
+            );
+
+            if (generation !== scannerGeneration) {
+              await safeStopCameraScanner();
+              scannerState = 'idle';
+              updateScannerButtons();
+              resetReaderPlaceholder(true);
+              return;
+            }
+
+            scannerState = 'running';
+            updateScannerButtons();
+            return;
+          } catch (secondError) {
+            firstError = secondError;
+          }
+        }
+
+        scannerState = 'idle';
+        await safeStopCameraScanner();
+        updateScannerButtons();
+        resetReaderPlaceholder(true);
+
+        var cameraError = getCameraErrorInfo(firstError);
+        setCameraDiagnostics(cameraError.technical);
+        showStatus({ status: 'error', message: cameraError.message });
+      }
+    }
+
+    function choosePreferredCamera(cameras) {
+      var rearPattern = /(back|rear|environment|後置|後鏡|背面)/i;
+      for (var index = 0; index < cameras.length; index++) {
+        if (rearPattern.test(String(cameras[index].label || ''))) return cameras[index];
+      }
+      return cameras[cameras.length - 1] || cameras[0];
+    }
+
+    function withTimeout(promise, timeoutMs, message) {
+      return new Promise(function (resolve, reject) {
+        var timer = window.setTimeout(function () {
+          reject(createNamedError('TimeoutError', message));
+        }, timeoutMs);
+
+        Promise.resolve(promise).then(
+          function (value) {
+            window.clearTimeout(timer);
+            resolve(value);
+          },
+          function (error) {
+            window.clearTimeout(timer);
+            reject(error);
+          }
+        );
+      });
+    }
+
+    function createNamedError(name, message) {
+      var error = new Error(message);
+      error.name = name;
+      return error;
+    }
+
+    function isPermissionError(error) {
+      var name = error && error.name ? String(error.name) : '';
+      var message = error && error.message ? String(error.message) : String(error || '');
+      var combined = (name + ' ' + message).toLowerCase();
+
+      return (
+        name === 'NotAllowedError' ||
+        combined.indexOf('permission denied') !== -1 ||
+        combined.indexOf('permissions policy') !== -1 ||
+        combined.indexOf('camera is not allowed') !== -1
+      );
+    }
+
+    async function stopScanner() {
+      window.clearTimeout(resumeTimer);
+      scannerGeneration++;
+
+      if (!cameraScanner || scannerState === 'idle') {
+        scannerState = 'idle';
+        updateScannerButtons();
+        resetReaderPlaceholder(false);
+        return;
+      }
+
+      if (scannerState === 'starting') {
+        scannerState = 'stopping';
+        updateScannerButtons();
+        return;
+      }
+
+      scannerState = 'stopping';
+      updateScannerButtons();
+      await safeStopCameraScanner();
+      scannerState = 'idle';
+      updateScannerButtons();
+      resetReaderPlaceholder(true);
+    }
+
+    async function safeStopCameraScanner() {
+      if (!cameraScanner) return;
+
+      try {
+        if (typeof cameraScanner.stop === 'function') {
+          await cameraScanner.stop();
+        }
+      } catch (error) {
+        console.warn('Camera stop warning:', error);
+      }
+
+      try {
+        if (typeof cameraScanner.clear === 'function') {
+          await cameraScanner.clear();
+        }
+      } catch (error) {
+        console.warn('Camera clear warning:', error);
+      }
+
+      cameraScanner = null;
+    }
+
+    function updateScannerButtons() {
+      var libraryReady = typeof Html5Qrcode !== 'undefined';
+      var policyBlocked = getCameraPolicyState() === false;
+
+      elements.startScannerButton.disabled =
+        !libraryReady ||
+        policyBlocked ||
+        scannerState !== 'idle' ||
+        isProcessing;
+
+      elements.stopScannerButton.disabled = scannerState !== 'running';
+
+      if (scannerState === 'starting') {
+        elements.startScannerButton.textContent = '相機啟動中……';
+      } else if (scannerState === 'stopping') {
+        elements.startScannerButton.textContent = '相機停止中……';
+      } else {
+        elements.startScannerButton.textContent = '啟動即時掃描';
+      }
+    }
+
+    function resetReaderPlaceholder(force) {
+      var reader = elements.reader;
+      if (!reader) return;
+      if (!force && (reader.querySelector('video') || reader.querySelector('canvas'))) return;
+      reader.innerHTML = '<div class="reader-placeholder">按下「啟動即時掃描」</div>';
+    }
+
+    function handleLiveScanSuccess(decodedText) {
+      var now = Date.now();
+      if (isProcessing) return;
+      if (decodedText === lastDecodedText && now - lastDecodedAt < 1600) return;
+
+      lastDecodedText = decodedText;
+      lastDecodedAt = now;
+      isProcessing = true;
+
+      if (cameraScanner && scannerState === 'running' && typeof cameraScanner.pause === 'function') {
+        try { cameraScanner.pause(true); } catch (error) {}
+      }
+
+      submitCheckIn('qr', decodedText, 'camera');
+    }
+
+    async function scanQrImage(event) {
+      var file = event.target.files && event.target.files[0];
+      event.target.value = '';
+
+      if (!file || isProcessing) return;
+
+      if (file.size > 25 * 1024 * 1024) {
+        showStatus({
+          status: 'error',
+          message: '圖片超過 25 MB，請先裁切或改用螢幕截圖。'
+        });
+        return;
+      }
+
+      await stopScanner();
+      clearStatus();
+      isProcessing = true;
+      setProcessingState(true, '正在辨識 QR Code……');
+
+      try {
+        await loadScannerLibrary();
+
+        var decodedText = await decodeQrFromImage(file);
+        if (!decodedText) throw new Error('找不到 QR Code。');
+
+        submitCheckIn('qr', decodedText, 'image');
+      } catch (error) {
+        isProcessing = false;
+        setProcessingState(false);
+        showStatus({
+          status: 'error',
+          message: getImageScanErrorMessage(error, file)
+        });
+      }
+    }
+
+    async function decodeQrFromImage(file) {
+      var directResult = await tryDecodeFile(file);
+      if (directResult) return directResult;
+
+      var candidates = await buildQrImageCandidates(file);
+      for (var index = 0; index < candidates.length; index++) {
+        setProcessingState(
+          true,
+          '正在最佳化圖片（' + (index + 1) + '／' + candidates.length + '）……'
+        );
+
+        var decoded = await tryDecodeFile(candidates[index]);
+        if (decoded) return decoded;
+      }
+
+      return '';
+    }
+
+    async function tryDecodeFile(file) {
+      var nativeResult = await tryBarcodeDetector(file);
+      if (nativeResult) return nativeResult;
+
+      var scanner = null;
+      try {
+        scanner = new Html5Qrcode('imageReader');
+        var result = await scanner.scanFile(file, false);
+        return String(result || '').trim();
+      } catch (error) {
+        return '';
+      } finally {
+        if (scanner && typeof scanner.clear === 'function') {
+          try { await scanner.clear(); } catch (ignored) {}
+        }
+      }
+    }
+
+    async function tryBarcodeDetector(file) {
+      if (
+        typeof window.BarcodeDetector === 'undefined' ||
+        typeof window.createImageBitmap !== 'function'
+      ) return '';
+
+      var bitmap = null;
+      try {
+        var formats = await window.BarcodeDetector.getSupportedFormats();
+        if (formats.indexOf('qr_code') === -1) return '';
+
+        bitmap = await window.createImageBitmap(file, { imageOrientation: 'from-image' });
+        var detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+        var codes = await detector.detect(bitmap);
+
+        if (codes && codes.length && codes[0].rawValue) {
+          return String(codes[0].rawValue).trim();
+        }
+      } catch (error) {
+        return '';
+      } finally {
+        if (bitmap && typeof bitmap.close === 'function') bitmap.close();
+      }
+
+      return '';
+    }
+
+    async function buildQrImageCandidates(file) {
+      var loaded = await loadImageForCanvas(file);
+      var files = [];
+
+      try {
+        var maxSide = 1280;
+        var scale = Math.min(1, maxSide / Math.max(loaded.width, loaded.height));
+        var width = Math.max(1, Math.round(loaded.width * scale));
+        var height = Math.max(1, Math.round(loaded.height * scale));
+
+        var base = document.createElement('canvas');
+        base.width = width;
+        base.height = height;
+
+        var context = base.getContext('2d', { alpha: false });
+        context.fillStyle = '#ffffff';
+        context.fillRect(0, 0, width, height);
+        context.imageSmoothingEnabled = true;
+        context.imageSmoothingQuality = 'high';
+        context.drawImage(loaded.source, 0, 0, width, height);
+
+        var canvases = [
+          addWhitePadding(base, 0.09),
+          addWhitePadding(rotateCanvas(base, 90), 0.09),
+          addWhitePadding(rotateCanvas(base, 180), 0.09),
+          addWhitePadding(rotateCanvas(base, 270), 0.09),
+          addWhitePadding(adjustContrastCanvas(base, 1.45), 0.09),
+          addWhitePadding(thresholdCanvas(base, 125), 0.09),
+          addWhitePadding(thresholdCanvas(base, 165), 0.09),
+          addWhitePadding(centerCropCanvas(base, 0.86), 0.12)
+        ];
+
+        for (var index = 0; index < canvases.length; index++) {
+          var blob = await canvasToBlob(canvases[index], 'image/png');
+          files.push(new File(
+            [blob],
+            'qr-candidate-' + index + '.png',
+            { type: 'image/png', lastModified: Date.now() }
+          ));
+        }
+
+        return files;
+      } finally {
+        if (loaded.cleanup) loaded.cleanup();
+      }
+    }
+
+    async function loadImageForCanvas(file) {
+      if (window.createImageBitmap) {
+        try {
+          var bitmap = await window.createImageBitmap(file, {
+            imageOrientation: 'from-image'
+          });
+          return {
+            source: bitmap,
+            width: bitmap.width,
+            height: bitmap.height,
+            cleanup: function () { bitmap.close(); }
+          };
+        } catch (error) {}
+      }
+
+      return new Promise(function (resolve, reject) {
+        var url = URL.createObjectURL(file);
+        var image = new Image();
+
+        image.onload = function () {
+          resolve({
+            source: image,
+            width: image.naturalWidth || image.width,
+            height: image.naturalHeight || image.height,
+            cleanup: function () { URL.revokeObjectURL(url); }
+          });
+        };
+
+        image.onerror = function () {
+          URL.revokeObjectURL(url);
+          reject(new Error('IMAGE_DECODE_FAILED'));
+        };
+
+        image.src = url;
+      });
+    }
+
+    function addWhitePadding(source, ratio) {
+      var padding = Math.max(
+        24,
+        Math.round(Math.max(source.width, source.height) * ratio)
+      );
+
+      var canvas = document.createElement('canvas');
+      canvas.width = source.width + padding * 2;
+      canvas.height = source.height + padding * 2;
+
+      var context = canvas.getContext('2d', { alpha: false });
+      context.fillStyle = '#ffffff';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(source, padding, padding);
+      return canvas;
+    }
+
+    function rotateCanvas(source, degrees) {
+      var normalized = ((degrees % 360) + 360) % 360;
+      var swap = normalized === 90 || normalized === 270;
+
+      var canvas = document.createElement('canvas');
+      canvas.width = swap ? source.height : source.width;
+      canvas.height = swap ? source.width : source.height;
+
+      var context = canvas.getContext('2d', { alpha: false });
+      context.fillStyle = '#ffffff';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.translate(canvas.width / 2, canvas.height / 2);
+      context.rotate(normalized * Math.PI / 180);
+      context.drawImage(source, -source.width / 2, -source.height / 2);
+      return canvas;
+    }
+
+    function adjustContrastCanvas(source, contrast) {
+      var canvas = document.createElement('canvas');
+      canvas.width = source.width;
+      canvas.height = source.height;
+
+      var context = canvas.getContext('2d', { alpha: false });
+      context.drawImage(source, 0, 0);
+      var imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+      var data = imageData.data;
+
+      for (var index = 0; index < data.length; index += 4) {
+        var gray = data[index] * 0.299 + data[index + 1] * 0.587 + data[index + 2] * 0.114;
+        var adjusted = Math.max(0, Math.min(255, (gray - 128) * contrast + 128));
+        data[index] = adjusted;
+        data[index + 1] = adjusted;
+        data[index + 2] = adjusted;
+        data[index + 3] = 255;
+      }
+
+      context.putImageData(imageData, 0, 0);
+      return canvas;
+    }
+
+    function thresholdCanvas(source, threshold) {
+      var canvas = document.createElement('canvas');
+      canvas.width = source.width;
+      canvas.height = source.height;
+
+      var context = canvas.getContext('2d', { alpha: false });
+      context.drawImage(source, 0, 0);
+      var imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+      var data = imageData.data;
+
+      for (var index = 0; index < data.length; index += 4) {
+        var gray = data[index] * 0.299 + data[index + 1] * 0.587 + data[index + 2] * 0.114;
+        var value = gray >= threshold ? 255 : 0;
+        data[index] = value;
+        data[index + 1] = value;
+        data[index + 2] = value;
+        data[index + 3] = 255;
+      }
+
+      context.putImageData(imageData, 0, 0);
+      return canvas;
+    }
+
+    function centerCropCanvas(source, ratio) {
+      var cropWidth = Math.max(1, Math.round(source.width * ratio));
+      var cropHeight = Math.max(1, Math.round(source.height * ratio));
+      var x = Math.round((source.width - cropWidth) / 2);
+      var y = Math.round((source.height - cropHeight) / 2);
+
+      var canvas = document.createElement('canvas');
+      canvas.width = cropWidth;
+      canvas.height = cropHeight;
+
+      var context = canvas.getContext('2d', { alpha: false });
+      context.fillStyle = '#ffffff';
+      context.fillRect(0, 0, cropWidth, cropHeight);
+      context.drawImage(
+        source,
+        x, y, cropWidth, cropHeight,
+        0, 0, cropWidth, cropHeight
+      );
+      return canvas;
+    }
+
+    function canvasToBlob(canvas, mimeType) {
+      return new Promise(function (resolve, reject) {
+        canvas.toBlob(function (blob) {
+          if (blob) resolve(blob);
+          else reject(new Error('CANVAS_EXPORT_FAILED'));
+        }, mimeType);
+      });
+    }
+
+    function getImageScanErrorMessage(error, file) {
+      var message = String(
+        error && error.message ? error.message : error || ''
+      ).toLowerCase();
+
+      var type = String(file && file.type || '').toLowerCase();
+      var name = String(file && file.name || '').toLowerCase();
+
+      if (
+        message.indexOf('image_decode_failed') !== -1 ||
+        type.indexOf('heic') !== -1 ||
+        type.indexOf('heif') !== -1 ||
+        /\.(heic|heif)$/i.test(name)
+      ) {
+        return '此照片可能是 HEIC／HEIF，請改用螢幕截圖或轉存為 JPG／PNG。';
+      }
+
+      if (
+        message.indexOf('memory') !== -1 ||
+        message.indexOf('canvas') !== -1
+      ) {
+        return '手機記憶體不足，請先裁切照片或改用螢幕截圖。';
+      }
+
+      return '未辨識到有效 QR Code。請使用原始截圖，或近距離拍攝並保留完整白邊。';
+    }
+
+    function manualCheckIn() {
+      if (isProcessing) return;
+
+      var participantId = elements.participantIdInput.value.trim();
+      if (!participantId) {
+        showStatus({ status: 'error', message: '請輸入參與者編號。' });
+        elements.participantIdInput.focus();
+        return;
+      }
+
+      isProcessing = true;
+      submitCheckIn('manual', participantId, 'manual');
+    }
+
+    function submitCheckIn(mode, query, source) {
+      if (!navigator.onLine) {
+        isProcessing = false;
+        setProcessingState(false);
+        showStatus({ status: 'error', message: '目前沒有網路，無法完成報到。' });
+        resumeLiveScanner(source);
+        return;
+      }
+
+      if (!operatorSessionToken) {
+        handleExpiredSession();
+        return;
+      }
+
+      setProcessingState(true, '正在驗證報到資料……');
+      clearStatus();
+
+      var runner = google.script.run
+        .withSuccessHandler(function (response) {
+          isProcessing = false;
+          setProcessingState(false);
+
+          var result = response || {
+            status: 'error',
+            message: '系統沒有回傳結果。'
+          };
+
+          if (result.status === 'auth_error') {
+            handleExpiredSession();
+            return;
+          }
+
+          showStatus(result);
+
+          if (result.status === 'success') notifyResult(false);
+          if (result.status === 'warning') notifyResult(true);
+
+          if (result.statistics) updateStatistics(result.statistics);
+          else refreshStatistics();
+
+          if (source === 'manual') {
+            elements.participantIdInput.value = '';
+            elements.participantIdInput.focus();
+          }
+
+          resumeLiveScanner(source);
+        })
+        .withFailureHandler(function (error) {
+          isProcessing = false;
+          setProcessingState(false);
+
+          var message = getErrorMessage(error);
+          if (message.indexOf('工作階段已失效') !== -1) {
+            handleExpiredSession();
+            return;
+          }
+
+          showStatus({
+            status: 'error',
+            message: '連線失敗：' + message
+          });
+
+          resumeLiveScanner(source);
+        });
+
+      if (mode === 'qr') {
+        runner.processQrCheckIn(
+          query,
+          operatorSessionToken,
+          clientId,
+          source
+        );
+      } else {
+        runner.processManualCheckIn(
+          query,
+          operatorSessionToken,
+          clientId
+        );
+      }
+    }
+
+    function resumeLiveScanner(source) {
+      if (source !== 'camera') return;
+
+      window.clearTimeout(resumeTimer);
+      resumeTimer = window.setTimeout(function () {
+        if (
+          cameraScanner &&
+          scannerState === 'running' &&
+          !isProcessing &&
+          typeof cameraScanner.resume === 'function'
+        ) {
+          try { cameraScanner.resume(); } catch (error) {}
+        }
+      }, 1700);
+    }
+
+    function setProcessingState(isBusy, message) {
+      elements.loading.textContent = message || '處理中，請稍候……';
+      elements.loading.classList.toggle('visible', isBusy);
+
+      elements.qrImageInput.disabled = isBusy || typeof Html5Qrcode === 'undefined';
+      elements.photoAction.classList.toggle(
+        'disabled',
+        elements.qrImageInput.disabled
+      );
+      elements.manualCheckInButton.disabled = isBusy;
+      elements.photoModeButton.disabled = isBusy;
+      elements.liveModeButton.disabled = isBusy;
+      elements.manualModeButton.disabled = isBusy;
+
+      updateScannerButtons();
+    }
+
+    function showStatus(response) {
+      clearStatus();
+
+      var status = response.status || 'error';
+      var visualClass = status === 'success'
+        ? 'success'
+        : status === 'warning'
+          ? 'warning'
+          : 'error';
+
+      elements.statusCard.classList.add('visible', visualClass);
+
+      if (status === 'success') {
+        elements.statusTitle.textContent = '✓ ' + (response.message || '報到成功');
+      } else if (status === 'warning') {
+        elements.statusTitle.textContent = '！' + (response.message || '重複報到');
+      } else {
+        elements.statusTitle.textContent = '無法完成';
+      }
+
+      setStatusLine(elements.nameRow, elements.statusName, response.name);
+      setStatusLine(elements.idRow, elements.statusId, response.participantId);
+      setStatusLine(elements.timeRow, elements.statusTime, response.time);
+      setStatusLine(
+        elements.messageRow,
+        elements.statusMessage,
+        status === 'success' || status === 'warning'
+          ? ''
+          : response.message
+      );
+    }
+
+    function setStatusLine(row, valueElement, value) {
+      var text = String(value || '').trim();
+      valueElement.textContent = text;
+      row.classList.toggle('hidden', !text);
+    }
+
+    function clearStatus() {
+      elements.statusCard.className = 'status';
+      elements.statusTitle.textContent = '';
+      elements.statusName.textContent = '';
+      elements.statusId.textContent = '';
+      elements.statusTime.textContent = '';
+      elements.statusMessage.textContent = '';
+
+      elements.nameRow.classList.add('hidden');
+      elements.idRow.classList.add('hidden');
+      elements.timeRow.classList.add('hidden');
+      elements.messageRow.classList.add('hidden');
+    }
+
+    function refreshStatistics() {
+      if (!operatorSessionToken) return;
+
+      google.script.run
+        .withSuccessHandler(updateStatistics)
+        .withFailureHandler(function (error) {
+          if (getErrorMessage(error).indexOf('工作階段已失效') !== -1) {
+            handleExpiredSession();
+          }
+        })
+        .getCheckInStatistics(operatorSessionToken, clientId);
+    }
+
+    function updateStatistics(statistics) {
+      if (!statistics) return;
+      elements.totalCount.textContent = String(statistics.total || 0);
+      elements.checkedInCount.textContent = String(statistics.checkedIn || 0);
+      elements.pendingCount.textContent = String(statistics.pending || 0);
+    }
+
+    function notifyResult(isWarning) {
+      if (navigator.vibrate) {
+        navigator.vibrate(isWarning ? [70, 60, 70] : 100);
+      }
+
+      try {
+        var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+
+        audioContext = audioContext || new AudioContextClass();
+        var oscillator = audioContext.createOscillator();
+        var gain = audioContext.createGain();
+
+        oscillator.type = 'sine';
+        oscillator.frequency.value = isWarning ? 440 : 880;
+        gain.gain.setValueAtTime(0.06, audioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(
+          0.001,
+          audioContext.currentTime + 0.12
+        );
+
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+        oscillator.start();
+        oscillator.stop(audioContext.currentTime + 0.12);
+      } catch (error) {}
+    }
+
+    async function logout() {
+      var token = operatorSessionToken;
+      await stopScanner();
+      clearSavedSession();
+      isProcessing = false;
+      setProcessingState(false);
+      clearStatus();
+      showLoginPanel();
+
+      if (token) {
+        google.script.run
+          .withFailureHandler(function () {})
+          .logoutOperatorSession(token, clientId);
+      }
+    }
+
+    async function handleExpiredSession() {
+      await stopScanner();
+      clearSavedSession();
+      isProcessing = false;
+      setProcessingState(false);
+      clearStatus();
+      showLoginPanel();
+      window.alert('工作階段已失效，請重新輸入 PIN。');
+    }
+
+    function updateNetworkState() {
+      elements.offlineWarning.classList.toggle('hidden', navigator.onLine);
+      if (!navigator.onLine) stopScanner();
+    }
+
+    function setCameraDiagnostics(text) {
+      var value = String(text || '').trim();
+      elements.cameraDiagnosticText.textContent = value;
+      elements.cameraDiagnostics.classList.toggle('hidden', !value);
+    }
+
+    function getCameraErrorInfo(error) {
+      var name = error && error.name ? String(error.name) : '';
+      var message = error && error.message
+        ? String(error.message)
+        : String(error || '');
+
+      var combined = (name + ' ' + message).toLowerCase();
+      var policyState = getCameraPolicyState();
+
+      var technical = [
+        'Error name: ' + (name || 'unknown'),
+        'Error message: ' + (message || 'none'),
+        'Permissions Policy: ' + String(policyState),
+        'Secure context: ' + String(window.isSecureContext),
+        'getUserMedia: ' + String(
+          !!(navigator.mediaDevices &&
+             typeof navigator.mediaDevices.getUserMedia === 'function')
+        ),
+        'User agent: ' + navigator.userAgent
+      ].join('\n');
+
+      if (
+        policyState === false ||
+        combined.indexOf('permissions policy') !== -1 ||
+        combined.indexOf('camera is not allowed') !== -1
+      ) {
+        return {
+          message: 'Google Apps Script 的相機政策阻擋了即時掃描，請使用「拍照掃描」。',
+          technical: technical
+        };
+      }
+
+      if (
+        name === 'NotAllowedError' ||
+        combined.indexOf('permission denied') !== -1 ||
+        combined.indexOf('permission dismissed') !== -1
+      ) {
+        return {
+          message: '相機權限遭拒，或 Apps Script 執行環境不允許相機。請使用「拍照掃描」。',
+          technical: technical
+        };
+      }
+
+      if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+        return {
+          message: '找不到可使用的相機裝置。',
+          technical: technical
+        };
+      }
+
+      if (name === 'NotReadableError' || name === 'TrackStartError') {
+        return {
+          message: '相機可能正被其他 App 使用，請關閉其他相機程式後重試。',
+          technical: technical
+        };
+      }
+
+      if (
+        name === 'OverconstrainedError' ||
+        name === 'ConstraintNotSatisfiedError'
+      ) {
+        return {
+          message: '裝置不支援目前的鏡頭設定，請使用「拍照掃描」。',
+          technical: technical
+        };
+      }
+
+      if (name === 'TimeoutError') {
+        return {
+          message: '相機啟動逾時，請重新整理頁面或改用「拍照掃描」。',
+          technical: technical
+        };
+      }
+
+      return {
+        message: '無法啟動即時相機，請使用「拍照掃描」或手動輸入。',
+        technical: technical
+      };
+    }
+
+    function getErrorMessage(error) {
+      if (!error) return '未知錯誤';
+      if (error.message) return String(error.message);
+      return String(error);
+    }
+  </script>
+</body>
+</html>
